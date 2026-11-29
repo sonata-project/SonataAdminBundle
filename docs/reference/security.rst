@@ -622,7 +622,11 @@ because for example you want to restrict access using extra rules:
     for a non super admin user trying to edit another non super admin user.
     This is automatically done when the object is created using the Admin.
     If objects are also created outside the Admin, have a look at the
-    ``createSecurityObject`` method in the ``AclSecurityHandler``.
+    ``createObjectSecurity`` method in the ``AclSecurityHandler``.
+  - the same goes for deleting: the Admin deletes the ACL of an object it
+    deletes. If objects are also deleted outside the Admin, delete their ACL
+    as well (``deleteObjectSecurity``). Otherwise a new object that gets the
+    same id later inherits the old entries, including the old owner.
 
 Usage
 ^^^^^

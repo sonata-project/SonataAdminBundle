@@ -196,12 +196,20 @@ final class AclSecurityHandler implements AclSecurityHandlerInterface
 
     public function addObjectOwner(MutableAclInterface $acl, UserSecurityIdentity $securityIdentity): void
     {
-        if (false === $this->findClassAceIndexByUsername($acl, $securityIdentity->getUsername())) {
-            // only add if not already exists
-            $mask = \constant("$this->maskBuilderClass::MASK_OWNER");
-            \assert(\is_int($mask));
-            $acl->insertObjectAce($securityIdentity, $mask);
+        // The owner is an object entry, so only look there to see if it already exists.
+        foreach ($acl->getObjectAces() as $entry) {
+            $entrySecurityIdentity = $entry->getSecurityIdentity();
+            if (
+                $entrySecurityIdentity instanceof UserSecurityIdentity
+                && $entrySecurityIdentity->getUsername() === $securityIdentity->getUsername()
+            ) {
+                return;
+            }
         }
+
+        $mask = \constant("$this->maskBuilderClass::MASK_OWNER");
+        \assert(\is_int($mask));
+        $acl->insertObjectAce($securityIdentity, $mask);
     }
 
     public function addObjectClassAces(MutableAclInterface $acl, AdminInterface $admin): void
