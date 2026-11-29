@@ -60,6 +60,11 @@ jobs:
                       allowed-to-fail: false
                       symfony-require: 8.1.*
                       variant: symfony/symfony:"8.1.*"
+                    - php-version: '8.5'
+                      dependencies: highest
+                      allowed-to-fail: false
+                      symfony-require: 8.2.*
+                      variant: symfony/symfony:"8.2.*"
 
         steps:
             - name: Checkout
