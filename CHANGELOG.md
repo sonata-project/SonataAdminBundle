@@ -2,6 +2,31 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## [4.46.0](https://github.com/sonata-project/SonataAdminBundle/compare/4.45.0...4.46.0) - 2026-11-29
+### Added
+- [[#8417](https://github.com/sonata-project/SonataAdminBundle/pull/8417)] `strict` option for the model list, hidden, reference and autocomplete types to reject unknown ids ([@micbis](https://github.com/micbis))
+- [[#8416](https://github.com/sonata-project/SonataAdminBundle/pull/8416)] `allowed_schemes` option for URL fields ([@micbis](https://github.com/micbis))
+- [[#8205](https://github.com/sonata-project/SonataAdminBundle/pull/8205)] Introduces `PagerInterface::isDeterministic` to render yet unknown result count in `SimplePager` properly ([@mvhirsch](https://github.com/mvhirsch))
+
+### Deprecated
+- [[#8414](https://github.com/sonata-project/SonataAdminBundle/pull/8414)] Not setting a security handler, which falls back to the noop handler ([@micbis](https://github.com/micbis))
+
+### Fixed
+- [[#8425](https://github.com/sonata-project/SonataAdminBundle/pull/8425)] PHP 8.6 deprecations of `spl_object_hash()` in `AbstractAdmin::isGranted()` and `AbstractAdmin::toString()` ([@MohannadElemary](https://github.com/MohannadElemary))
+- [[#8421](https://github.com/sonata-project/SonataAdminBundle/pull/8421)] Server error when a lock exception is thrown while deleting an object or editing it inline ([@micbis](https://github.com/micbis))
+- [[#8418](https://github.com/sonata-project/SonataAdminBundle/pull/8418)] Selecting a newly created entity in a sortable ModelType with multiple values ([@micbis](https://github.com/micbis))
+- [[#8418](https://github.com/sonata-project/SonataAdminBundle/pull/8418)] Losing the selection of a sortable ModelType when the form is submitted via ajax ([@micbis](https://github.com/micbis))
+- [[#8414](https://github.com/sonata-project/SonataAdminBundle/pull/8414)] Documentation of the default security handler and its options ([@micbis](https://github.com/micbis))
+- [[#8411](https://github.com/sonata-project/SonataAdminBundle/pull/8411)] Keep the ACL of an object when deleting it fails ([@micbis](https://github.com/micbis))
+- [[#8410](https://github.com/sonata-project/SonataAdminBundle/pull/8410)] Hide list, add and delete buttons when `ModelListType` is disabled ([@mvhirsch](https://github.com/mvhirsch))
+- [[#8205](https://github.com/sonata-project/SonataAdminBundle/pull/8205)] Rendering result count of `SimplePager` ([@mvhirsch](https://github.com/mvhirsch))
+
+### Security
+- [[#8427](https://github.com/sonata-project/SonataAdminBundle/pull/8427)] Updated bundled `jquery-form` from `4.3.0` to `4.6.1` to address XSS vulnerabilities ([@dmaicher](https://github.com/dmaicher))
+- [[#8416](https://github.com/sonata-project/SonataAdminBundle/pull/8416)] Only render the value of URL fields as link if it is relative or uses an allowed scheme ([@micbis](https://github.com/micbis))
+- [[#8413](https://github.com/sonata-project/SonataAdminBundle/pull/8413)] Check the parent association in the history, history view revision, history compare revisions and ACL actions of child admins ([@micbis](https://github.com/micbis))
+- [[#8413](https://github.com/sonata-project/SonataAdminBundle/pull/8413)] Pass the object to the access check of the history compare revisions action ([@micbis](https://github.com/micbis))
+
 ## [4.45.0](https://github.com/sonata-project/SonataAdminBundle/compare/4.44.0...4.45.0) - 2026-11-19
 ### Added
 - [[#8407](https://github.com/sonata-project/SonataAdminBundle/pull/8407)] `icon` option for the items of a dashboard group and `item_icon` attribute of the admin tag, to show an icon for a menu item ([@micbis](https://github.com/micbis))
