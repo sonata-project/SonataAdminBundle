@@ -90,7 +90,7 @@ final class AdminPermissionMap extends BaseAdminPermissionMap
      */
     private function getMap(): array
     {
-        if (!class_exists(Symfony\Component\Security\Acl\Permission\MaskBuilder::class)) {
+        if (!class_exists(\Symfony\Component\Security\Acl\Permission\MaskBuilder::class)) {
             return [
                 self::PERMISSION_VIEW => [],
                 self::PERMISSION_EDIT => [],

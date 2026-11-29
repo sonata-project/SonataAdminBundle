@@ -46,6 +46,20 @@ final class AdminPermissionMapTest extends TestCase
         }
     }
 
+    public function testGetMaskReturnsTheMasksThatGrantThePermission(): void
+    {
+        static::assertSame([
+            MaskBuilder::MASK_EDIT,
+            MaskBuilder::MASK_OPERATOR,
+            MaskBuilder::MASK_MASTER,
+            MaskBuilder::MASK_OWNER,
+        ], $this->permissionMap->getMasks(AdminPermissionMap::PERMISSION_EDIT, new \stdClass()));
+
+        static::assertSame([
+            MaskBuilder::MASK_OWNER,
+        ], $this->permissionMap->getMasks(AdminPermissionMap::PERMISSION_OWNER, new \stdClass()));
+    }
+
     public function testGetMaskReturnsNullIfPermissionIsNotSupported(): void
     {
         static::assertNull($this->permissionMap->getMasks(
