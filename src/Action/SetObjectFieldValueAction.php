@@ -20,6 +20,7 @@ use Sonata\AdminBundle\FieldDescription\FieldDescriptionInterface;
 use Sonata\AdminBundle\Form\DataTransformerResolverInterface;
 use Sonata\AdminBundle\Request\AdminFetcherInterface;
 use Sonata\AdminBundle\Twig\RenderElementRuntime;
+use Sonata\AdminBundle\Util\XEditableChoices;
 use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -133,6 +134,10 @@ final class SetObjectFieldValueAction
         if ('' === $value) {
             $this->propertyAccessor->setValue($object, $propertyPath, null);
         } else {
+            if (!$this->isAvailableChoice($fieldDescription, $value)) {
+                return new JsonResponse('The value is not one of the available choices.', Response::HTTP_BAD_REQUEST);
+            }
+
             $dataTransformer = $this->resolver->resolve($fieldDescription, $admin->getModelManager());
 
             if ($dataTransformer instanceof DataTransformerInterface) {
@@ -162,10 +167,10 @@ final class SetObjectFieldValueAction
             return new JsonResponse(implode("\n", $messages), Response::HTTP_BAD_REQUEST);
         }
 
-        \assert(\is_object($object));
-
+        // With a nested property path, $object is the related object that was changed. The admin, its
+        // extensions and the persistence events still expect the object managed by this admin.
         try {
-            $admin->update($object);
+            $admin->update($rootObject);
         } catch (LockException) {
             return new JsonResponse('The object is locked or was modified in the meantime.', Response::HTTP_CONFLICT);
         }
@@ -174,5 +179,32 @@ final class SetObjectFieldValueAction
         $content = $this->renderElementRuntime->renderListElement($this->twig, $rootObject, $fieldDescription);
 
         return new JsonResponse($content, Response::HTTP_OK);
+    }
+
+    /**
+     * The list only offers the configured choices, so the submitted value has to be one of them too.
+     * Fields without a choices option, like associations, are left to their data transformer.
+     */
+    private function isAvailableChoice(FieldDescriptionInterface $fieldDescription, mixed $value): bool
+    {
+        if (!\in_array($fieldDescription->getType(), [FieldDescriptionInterface::TYPE_CHOICE, FieldDescriptionInterface::TYPE_ENUM], true)) {
+            return true;
+        }
+
+        $choices = $fieldDescription->getOption('choices');
+        if (!\is_array($choices) || [] === $choices) {
+            return true;
+        }
+
+        // The same values XEditableRuntime::getXEditableChoices() offers in the list.
+        $availableValues = XEditableChoices::values($choices);
+
+        foreach (\is_array($value) ? $value : [$value] as $item) {
+            if (!\is_scalar($item) || !\in_array((string) $item, $availableValues, true)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
