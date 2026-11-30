@@ -20,6 +20,7 @@ use Sonata\AdminBundle\FieldDescription\FieldDescriptionInterface;
 use Sonata\AdminBundle\Form\DataTransformerResolverInterface;
 use Sonata\AdminBundle\Request\AdminFetcherInterface;
 use Sonata\AdminBundle\Twig\RenderElementRuntime;
+use Sonata\AdminBundle\Util\XEditableChoices;
 use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -195,21 +196,8 @@ final class SetObjectFieldValueAction
             return true;
         }
 
-        // Read the values the same way XEditableRuntime::getXEditableChoices() renders them.
-        $availableValues = [];
-        foreach ($choices as $key => $choice) {
-            if (\is_array($choice)) {
-                $choice = $choice['value'] ?? null;
-            } elseif ($choice instanceof \BackedEnum) {
-                $choice = $choice->value;
-            } else {
-                $choice = $key;
-            }
-
-            if (\is_scalar($choice)) {
-                $availableValues[] = (string) $choice;
-            }
-        }
+        // The same values XEditableRuntime::getXEditableChoices() offers in the list.
+        $availableValues = XEditableChoices::values($choices);
 
         foreach (\is_array($value) ? $value : [$value] as $item) {
             if (!\is_scalar($item) || !\in_array((string) $item, $availableValues, true)) {

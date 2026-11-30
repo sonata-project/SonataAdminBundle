@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Sonata\AdminBundle\Twig;
 
 use Sonata\AdminBundle\FieldDescription\FieldDescriptionInterface;
+use Sonata\AdminBundle\Util\XEditableChoices;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
@@ -70,35 +71,10 @@ final class XEditableRuntime implements RuntimeExtensionInterface
         // NEXT_MAJOR: Remove the fallback on catalogue
         $catalogue = $fieldDescription->getOption('choice_translation_domain', $fieldDescription->getOption('catalogue'));
 
-        reset($choices);
-        $first = current($choices);
-        if (\is_array($first)) {
-            // the choice are already in the right format
-            $xEditableChoices = $choices;
-        } else {
-            $xEditableChoices = [];
-            foreach ($choices as $value => $text) {
-                if (\is_array($text)) {
-                    // the choice is already in the right format
-                    $xEditableChoices[] = $text;
-                    break;
-                }
-
-                if ($text instanceof \BackedEnum) {
-                    $value = $text->value;
-                    $text = $text->name;
-                }
-
-                if (\is_string($catalogue)) {
-                    $text = $this->translator->trans($text, [], $catalogue);
-                }
-
-                $xEditableChoices[] = [
-                    'value' => $value,
-                    'text' => $text,
-                ];
-            }
-        }
+        $xEditableChoices = XEditableChoices::normalize(
+            $choices,
+            \is_string($catalogue) ? fn (string $text): string => $this->translator->trans($text, [], $catalogue) : null
+        );
 
         if (
             false === $fieldDescription->getOption('required', true)

@@ -403,6 +403,9 @@ final class SetObjectFieldValueActionTest extends TestCase
         yield 'x-editable format, unavailable' => [[['value' => 'a', 'text' => 'A']], 'b', false, false];
         yield 'multiple, all available' => [[1 => 'One', 2 => 'Two', 3 => 'Three'], ['1', '3'], true, true];
         yield 'multiple, one unavailable' => [[1 => 'One', 2 => 'Two', 3 => 'Three'], ['1', '4'], true, false];
+        // The list stops at an x-editable entry inside a value => label list, so the check does too.
+        yield 'x-editable entry inside the list, offered value' => [[1 => 'One', ['value' => 'x', 'text' => 'X'], 3 => 'Three'], 'x', false, true];
+        yield 'x-editable entry inside the list, value after it' => [[1 => 'One', ['value' => 'x', 'text' => 'X'], 3 => 'Three'], '3', false, false];
     }
 
     public function testSetObjectFieldEditableMultipleValue(): void
