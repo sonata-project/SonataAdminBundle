@@ -136,11 +136,11 @@ EDIT         update an existing object
 HISTORY      access to the history of edition of an object
 DELETE       delete an existing object
 EXPORT       (for the native Sonata export links)
-**ALL**      **grants LIST, VIEW, CREATE, EDIT, DELETE and EXPORT**
+**ALL**      **grants every permission of the admin, also HISTORY and your own permissions**
 ==========   ======================================================
 
 Each permission is relative to an admin: if you try to get a list in ``FooAdmin`` (declared as ``app.admin.foo``
-service), Sonata will check if the user has the ``ROLE_APP_ADMIN_FOO_EDIT`` or ``ROLE_APP_ADMIN_FOO_ALL`` roles.
+service), Sonata will check if the user has the ``ROLE_APP_ADMIN_FOO_LIST`` or ``ROLE_APP_ADMIN_FOO_ALL`` roles.
 
 .. note::
 
@@ -228,7 +228,9 @@ Sonata checks those permissions for the action it handles internally.
 Of course you will have to recheck them in your own code.
 
 Yon can also create your own permissions, for example ``EMAIL``
-(which will turn into role ``ROLE_APP_ADMIN_FOO_EMAIL``).
+(which will turn into role ``ROLE_APP_ADMIN_FOO_EMAIL``). Keep in mind that
+``ROLE_APP_ADMIN_FOO_ALL`` grants them too, so give users the single roles if
+they should not get every permission of the admin.
 
 Going further
 ^^^^^^^^^^^^^
