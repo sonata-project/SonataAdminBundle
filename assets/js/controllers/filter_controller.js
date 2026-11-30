@@ -18,14 +18,39 @@ export default class extends Controller {
     defaultValues: Object,
   };
 
+  initialize() {
+    this.undoSubmit = this.undoSubmit.bind(this);
+  }
+
   connect() {
     const withAdvanced = this.advancedTargets.find((advanced) => !advanced.hidden) !== undefined;
     this.advancedTargets.forEach((advanced) => {
       advanced.hidden = !withAdvanced;
     });
+    window.addEventListener('pageshow', this.undoSubmit);
+  }
+
+  disconnect() {
+    window.removeEventListener('pageshow', this.undoSubmit);
+  }
+
+  // Going back to the list, the browser may restore it from its back/forward cache as it was left,
+  // still prepared for the last submit: fields without their names, hidden fields added and the
+  // button disabled. Undo the preparation, so that the form can be submitted again.
+  undoSubmit(event) {
+    if (!event.persisted || !this.prepared) {
+      return;
+    }
+    this.prepared.names.forEach(([element, name]) => element.setAttribute('name', name));
+    this.prepared.inputs.forEach((input) => input.remove());
+    this.prepared = null;
+    this.submitterTarget.disabled = false;
   }
 
   prepareSubmit() {
+    // Remember the changes, undoSubmit() reverts them.
+    this.prepared = { names: [], inputs: [] };
+
     this.formElements
       .filter((element) => element.closest('[hidden]'))
       .forEach((element) => controlReset(element));
@@ -43,6 +68,7 @@ export default class extends Controller {
       const elementValue = controlValue(element) || defaultValue;
 
       if (JSON.stringify(defaultElementValue) === JSON.stringify(elementValue)) {
+        this.prepared.names.push([element, element.name]);
         element.removeAttribute('name');
       } else if (element.multiple && JSON.stringify(elementValue) === '[]') {
         // Empty array values will not be submitted, but we need to override
@@ -58,6 +84,8 @@ export default class extends Controller {
         input.value = '';
 
         this.formTarget.appendChild(input);
+        this.prepared.inputs.push(input);
+        this.prepared.names.push([element, element.name]);
         element.removeAttribute('name');
       } else {
         changed.push(element);
@@ -71,6 +99,7 @@ export default class extends Controller {
       input.value = 'reset';
 
       this.formTarget.appendChild(input);
+      this.prepared.inputs.push(input);
     }
 
     this.submitterTarget.disabled = true;
