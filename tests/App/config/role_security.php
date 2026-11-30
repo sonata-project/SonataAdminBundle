@@ -67,6 +67,16 @@ return static function (ContainerConfigurator $containerConfigurator): void {
                             'password' => 'bar_lister',
                             'roles' => ['ROLE_SONATA_BAR_ADMIN_LIST'],
                         ],
+                        // May only edit bar objects.
+                        'bar_editor' => [
+                            'password' => 'bar_editor',
+                            'roles' => ['ROLE_SONATA_BAR_ADMIN_EDIT'],
+                        ],
+                        // May only create bar objects.
+                        'bar_creator' => [
+                            'password' => 'bar_creator',
+                            'roles' => ['ROLE_SONATA_BAR_ADMIN_CREATE'],
+                        ],
                         // May edit bars in the admin with the foo model list field, but has no
                         // permission on the foo admin.
                         'bar_with_foo_editor' => [

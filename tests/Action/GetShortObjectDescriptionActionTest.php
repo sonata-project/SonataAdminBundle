@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Sonata\AdminBundle\Tests\Action;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
@@ -125,6 +126,7 @@ final class GetShortObjectDescriptionActionTest extends TestCase
         $object = new \stdClass();
 
         $this->adminFetcher->method('get')->willReturn($this->admin);
+        $this->admin->method('hasAccess')->willReturn(true);
 
         $this->admin->method('getObject')->with(42)->willReturn($object);
         $this->admin->method('toString')->with($object)->willReturn('bar');
@@ -165,6 +167,7 @@ final class GetShortObjectDescriptionActionTest extends TestCase
         $object = new \stdClass();
 
         $this->adminFetcher->method('get')->willReturn($this->admin);
+        $this->admin->method('hasAccess')->willReturn(true);
 
         $this->admin->method('id')->with($object)->willReturn('42');
         $this->admin->method('getObject')->with(42)->willReturn($object);
@@ -187,6 +190,7 @@ final class GetShortObjectDescriptionActionTest extends TestCase
         $object = new \stdClass();
 
         $this->adminFetcher->method('get')->willReturn($this->admin);
+        $this->admin->method('hasAccess')->willReturn(true);
 
         $this->admin->method('id')->with($object)->willReturn('42');
         $this->admin->method('getObject')->with(42)->willReturnCallback(static function () use ($object, $request) {
@@ -206,7 +210,11 @@ final class GetShortObjectDescriptionActionTest extends TestCase
         );
     }
 
-    public function testGetShortObjectDescriptionActionAccessDenied(): void
+    /**
+     * @param string[] $grantedActions
+     */
+    #[DataProvider('provideGetShortObjectDescriptionActionAccessDeniedCases')]
+    public function testGetShortObjectDescriptionActionAccessDenied(array $grantedActions): void
     {
         $request = new Request([
             '_sonata_admin' => 'sonata.post.admin',
@@ -219,8 +227,9 @@ final class GetShortObjectDescriptionActionTest extends TestCase
         $this->adminFetcher->method('get')->willReturn($this->admin);
 
         $this->admin->method('getObject')->with(42)->willReturn($object);
-        $this->admin->method('checkAccess')->with('show', $object)
-            ->willThrowException(new AccessDeniedException());
+        $this->admin->method('hasAccess')->willReturnCallback(
+            static fn (string $action): bool => \in_array($action, $grantedActions, true)
+        );
         $this->admin->expects(static::never())->method('toString');
 
         $this->expectException(AccessDeniedException::class);
@@ -228,7 +237,17 @@ final class GetShortObjectDescriptionActionTest extends TestCase
         ($this->action)($request);
     }
 
-    public function testGetShortObjectDescriptionActionChecksShowAccess(): void
+    /**
+     * @return iterable<string, array{string[]}>
+     */
+    public static function provideGetShortObjectDescriptionActionAccessDeniedCases(): iterable
+    {
+        yield 'no permission' => [[]];
+        yield 'create only' => [['create']];
+    }
+
+    #[DataProvider('provideGetShortObjectDescriptionActionAccessGrantedCases')]
+    public function testGetShortObjectDescriptionActionAccessGranted(string $grantedAction): void
     {
         $request = new Request([
             '_sonata_admin' => 'sonata.post.admin',
@@ -241,13 +260,26 @@ final class GetShortObjectDescriptionActionTest extends TestCase
         $this->adminFetcher->method('get')->willReturn($this->admin);
 
         $this->admin->method('getObject')->with(42)->willReturn($object);
-        $this->admin->expects(static::once())->method('checkAccess')->with('show', $object);
+        $this->admin->method('hasAccess')->willReturnCallback(
+            static fn (string $action, ?object $subject = null): bool => $action === $grantedAction
+                && ('list' === $action ? null === $subject : $object === $subject)
+        );
         $this->admin->method('id')->with($object)->willReturn('42');
         $this->admin->method('toString')->with($object)->willReturn('bar');
 
         $response = ($this->action)($request);
 
         static::assertSame('{"result":{"id":"42","label":"bar"}}', $response->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideGetShortObjectDescriptionActionAccessGrantedCases(): iterable
+    {
+        yield 'show on the object' => ['show'];
+        yield 'edit on the object' => ['edit'];
+        yield 'list on the admin' => ['list'];
     }
 
     public function testGetShortObjectDescriptionActionSubRequestSkipsAccessCheck(): void
@@ -268,7 +300,7 @@ final class GetShortObjectDescriptionActionTest extends TestCase
         $this->adminFetcher->method('get')->willReturn($this->admin);
 
         $this->admin->method('getObject')->with(42)->willReturn($object);
-        $this->admin->expects(static::never())->method('checkAccess');
+        $this->admin->expects(static::never())->method('hasAccess');
         $this->admin->method('toString')->with($object)->willReturn('bar');
         $this->admin->method('getTemplateRegistry')->willReturn($templateRegistry);
 
@@ -293,7 +325,7 @@ final class GetShortObjectDescriptionActionTest extends TestCase
         $this->adminFetcher->method('get')->willReturn($this->admin);
 
         $this->admin->method('getObject')->with(42)->willReturn($object);
-        $this->admin->expects(static::never())->method('checkAccess');
+        $this->admin->expects(static::never())->method('hasAccess');
         $this->admin->method('id')->with($object)->willReturn('42');
         $this->admin->method('toString')->with($object)->willReturn('bar');
 

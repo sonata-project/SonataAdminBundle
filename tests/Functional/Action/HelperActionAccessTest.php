@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Sonata\AdminBundle\Tests\Functional\Action;
 
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -46,20 +47,13 @@ final class HelperActionAccessTest extends WebTestCase
         self::assertStatusCode(Response::HTTP_FORBIDDEN, $client);
     }
 
-    public function testShortObjectDescriptionWithListAccessOnlyIsDenied(): void
+    /**
+     * Show and edit on the object or list on the admin are enough, they show the description anyway.
+     */
+    #[DataProvider('provideShortObjectDescriptionIsGrantedCases')]
+    public function testShortObjectDescriptionIsGranted(string $username): void
     {
-        $client = self::createClientAs('bar_lister');
-        $client->request(Request::METHOD_GET, '/admin/core/get-short-object-description.json', [
-            '_sonata_admin' => 'sonata_bar_admin',
-            'objectId' => 'test_id',
-        ]);
-
-        self::assertStatusCode(Response::HTTP_FORBIDDEN, $client);
-    }
-
-    public function testShortObjectDescriptionWithShowAccess(): void
-    {
-        $client = self::createClientAs('bar_viewer');
+        $client = self::createClientAs($username);
         $client->request(Request::METHOD_GET, '/admin/core/get-short-object-description.json', [
             '_sonata_admin' => 'sonata_bar_admin',
             'objectId' => 'test_id',
@@ -67,6 +61,27 @@ final class HelperActionAccessTest extends WebTestCase
 
         self::assertStatusCode(Response::HTTP_OK, $client);
         static::assertStringContainsString('"id":"test_id"', (string) $client->getResponse()->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideShortObjectDescriptionIsGrantedCases(): iterable
+    {
+        yield 'show' => ['bar_viewer'];
+        yield 'edit' => ['bar_editor'];
+        yield 'list' => ['bar_lister'];
+    }
+
+    public function testShortObjectDescriptionWithCreateAccessOnlyIsDenied(): void
+    {
+        $client = self::createClientAs('bar_creator');
+        $client->request(Request::METHOD_GET, '/admin/core/get-short-object-description.json', [
+            '_sonata_admin' => 'sonata_bar_admin',
+            'objectId' => 'test_id',
+        ]);
+
+        self::assertStatusCode(Response::HTTP_FORBIDDEN, $client);
     }
 
     public function testFormFieldElementOfAnotherAdminIsDenied(): void

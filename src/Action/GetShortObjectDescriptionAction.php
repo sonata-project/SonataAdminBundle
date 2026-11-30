@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Sonata\AdminBundle\Action;
 
+use Sonata\AdminBundle\Admin\AdminInterface;
 use Sonata\AdminBundle\BCLayer\BCHelper;
 use Sonata\AdminBundle\Exception\BadRequestParamHttpException;
 use Sonata\AdminBundle\Request\AdminFetcherInterface;
@@ -77,9 +78,12 @@ final class GetShortObjectDescriptionAction
             }
         }
 
-        // The action shows details of the object, so direct requests need the show permission on it.
-        if ($this->mustCheckAccess($request)) {
-            $admin->checkAccess('show', $object);
+        if ($this->mustCheckAccess($request) && !$this->canSeeDescription($admin, $object)) {
+            throw new AccessDeniedException(\sprintf(
+                'Access Denied to the description of the object "%s" of the admin "%s".',
+                $objectId,
+                $admin->getCode()
+            ));
         }
 
         if ('json' === BCHelper::getFromRequest($request, '_format')) {
@@ -101,6 +105,20 @@ final class GetShortObjectDescriptionAction
         }
 
         throw new BadRequestHttpException('Invalid format');
+    }
+
+    /**
+     * Only permissions that show the description anyway: the show and edit pages show it for the object,
+     * and the list (also through the autocomplete) for every object. The model list widget needs it
+     * after an item was picked from the list, so list alone has to be enough.
+     *
+     * @param AdminInterface<object> $admin
+     */
+    private function canSeeDescription(AdminInterface $admin, object $object): bool
+    {
+        return $admin->hasAccess('show', $object)
+            || $admin->hasAccess('edit', $object)
+            || $admin->hasAccess('list');
     }
 
     /**
