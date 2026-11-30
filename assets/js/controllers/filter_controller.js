@@ -18,20 +18,11 @@ export default class extends Controller {
     defaultValues: Object,
   };
 
-  initialize() {
-    this.undoSubmit = this.undoSubmit.bind(this);
-  }
-
   connect() {
     const withAdvanced = this.advancedTargets.find((advanced) => !advanced.hidden) !== undefined;
     this.advancedTargets.forEach((advanced) => {
       advanced.hidden = !withAdvanced;
     });
-    window.addEventListener('pageshow', this.undoSubmit);
-  }
-
-  disconnect() {
-    window.removeEventListener('pageshow', this.undoSubmit);
   }
 
   // Going back to the list, the browser may restore it from its back/forward cache as it was left,
@@ -41,6 +32,7 @@ export default class extends Controller {
     if (!event.persisted || !this.prepared) {
       return;
     }
+
     this.prepared.names.forEach(([element, name]) => element.setAttribute('name', name));
     this.prepared.inputs.forEach((input) => input.remove());
     this.prepared = null;
