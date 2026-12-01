@@ -512,6 +512,15 @@ abstract class AbstractAdmin extends BaseAbstractAdmin implements AdminInterface
                 }
             }
 
+            // Sorting by a field that is not shown would reveal the order of its values, for example of
+            // a token or a salary. So the request can only sort by the list fields or the default field.
+            if (
+                isset($filters[DatagridInterface::SORT_BY])
+                && !$this->isAllowedSortBy($filters[DatagridInterface::SORT_BY])
+            ) {
+                unset($filters[DatagridInterface::SORT_BY]);
+            }
+
             $parameters = ParametersManipulator::merge($parameters, $filters);
 
             // always force the parent value
@@ -2409,6 +2418,16 @@ abstract class AbstractAdmin extends BaseAbstractAdmin implements AdminInterface
         }
 
         return $buttonList;
+    }
+
+    private function isAllowedSortBy(mixed $sortBy): bool
+    {
+        if (!\is_string($sortBy)) {
+            return false;
+        }
+
+        return $sortBy === ($this->getDefaultSortValues()[DatagridInterface::SORT_BY] ?? null)
+            || $this->hasListFieldDescription($sortBy);
     }
 
     /**
