@@ -1560,6 +1560,46 @@ final class AdminTest extends TestCase
         static::assertSame(['value' => $authorId], $parameters['post__author']);
     }
 
+    public function testGetFilterParametersIgnoresSortingByFieldsNotInTheList(): void
+    {
+        $admin = $this->createAdminForSorting(new Request(['filter' => [DatagridInterface::SORT_BY => 'password']]));
+
+        static::assertArrayNotHasKey(DatagridInterface::SORT_BY, $admin->getFilterParameters());
+    }
+
+    public function testGetFilterParametersIgnoresSortByThatIsNotAString(): void
+    {
+        $admin = $this->createAdminForSorting(new Request(['filter' => [DatagridInterface::SORT_BY => ['foo']]]));
+
+        static::assertArrayNotHasKey(DatagridInterface::SORT_BY, $admin->getFilterParameters());
+    }
+
+    public function testGetFilterParametersKeepsSortingByListFields(): void
+    {
+        $admin = $this->createAdminForSorting(new Request(['filter' => [DatagridInterface::SORT_BY => 'bar']]));
+
+        static::assertSame('bar', $admin->getFilterParameters()[DatagridInterface::SORT_BY]);
+    }
+
+    public function testGetFilterParametersKeepsSortingByTheDefaultField(): void
+    {
+        $admin = $this->createAdminForSorting(new Request(['filter' => [
+            DatagridInterface::SORT_BY => 'position',
+            DatagridInterface::SORT_ORDER => 'DESC',
+        ]]));
+        $admin->addExtension(new class extends AbstractAdminExtension {
+            public function configureDefaultSortValues(AdminInterface $admin, array &$sortValues): void
+            {
+                $sortValues[DatagridInterface::SORT_BY] = 'position';
+            }
+        });
+
+        $parameters = $admin->getFilterParameters();
+
+        static::assertSame('position', $parameters[DatagridInterface::SORT_BY]);
+        static::assertSame('DESC', $parameters[DatagridInterface::SORT_ORDER]);
+    }
+
     public function testGetFilterParametersWithoutRequest(): void
     {
         $commentAdmin = new CommentAdmin();
@@ -2296,6 +2336,31 @@ final class AdminTest extends TestCase
         $admin->setDataSource($dataSource);
 
         static::assertSame($sourceIterator, $admin->getDataSourceIterator());
+    }
+
+    /**
+     * The list of ModelAdmin has the fields foo, bar, baz and _actions.
+     */
+    private function createAdminForSorting(Request $request): ModelAdmin
+    {
+        $admin = new ModelAdmin();
+        $admin->setModelClass(Post::class);
+        $admin->setLabelTranslatorStrategy(new NoopLabelTranslatorStrategy());
+        $admin->setListBuilder(new ListBuilder());
+
+        $fieldDescriptionFactory = static::createStub(FieldDescriptionFactoryInterface::class);
+        $fieldDescriptionFactory
+            ->method('create')
+            ->willReturnCallback(static fn (string $class, string $name, array $options = []): FieldDescriptionInterface => new FieldDescription($name, $options));
+        $admin->setFieldDescriptionFactory($fieldDescriptionFactory);
+
+        $routeGenerator = static::createStub(RouteGeneratorInterface::class);
+        $routeGenerator->method('hasAdminRoute')->willReturn(false);
+        $admin->setRouteGenerator($routeGenerator);
+
+        $admin->setRequest($request);
+
+        return $admin;
     }
 }
 
