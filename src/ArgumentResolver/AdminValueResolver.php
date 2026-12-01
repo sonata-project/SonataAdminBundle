@@ -38,6 +38,10 @@ final class AdminValueResolver implements CompatibleValueResolverInterface
             return false;
         }
 
+        if (!$this->hasAdminCodeAttribute($request)) {
+            return false;
+        }
+
         try {
             $admin = $this->adminFetcher->get($request);
         } catch (\InvalidArgumentException) {
@@ -62,6 +66,10 @@ final class AdminValueResolver implements CompatibleValueResolverInterface
             return [];
         }
 
+        if (!$this->hasAdminCodeAttribute($request)) {
+            return [];
+        }
+
         try {
             $admin = $this->adminFetcher->get($request);
         } catch (\InvalidArgumentException) {
@@ -69,5 +77,15 @@ final class AdminValueResolver implements CompatibleValueResolverInterface
         }
 
         return is_a($admin, $type) ? [$admin] : [];
+    }
+
+    /**
+     * The admin code has to come from the route defaults (or the attributes of a rendered controller).
+     * The admin fetcher also reads it from the query string and the request body, which the helper
+     * routes need, but here it would let the request choose the admin passed to any controller.
+     */
+    private function hasAdminCodeAttribute(Request $request): bool
+    {
+        return \is_string($request->attributes->get('_sonata_admin'));
     }
 }
