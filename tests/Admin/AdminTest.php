@@ -1502,6 +1502,38 @@ final class AdminTest extends TestCase
         static::assertSame($post, $tag->getPost());
     }
 
+    public function testGetNewInstanceForEmbeddedAdminUsesTheSubjectOfTheParentForm(): void
+    {
+        $otherPost = new Post();
+
+        // The create action of the parent sets a new object as subject before building the form.
+        $newPost = new Post();
+        $postAdmin = new PostAdmin();
+        $postAdmin->setModelClass(Post::class);
+        $modelManager = static::createStub(ModelManagerInterface::class);
+        $modelManager->method('find')->willReturn($otherPost);
+        $postAdmin->setModelManager($modelManager);
+        $postAdmin->setSubject($newPost);
+
+        $parentField = static::createStub(FieldDescriptionInterface::class);
+        $parentField->method('getAdmin')->willReturn($postAdmin);
+        $parentField->method('getParentAssociationMappings')->willReturn([]);
+        $parentField->method('getAssociationMapping')->willReturn(['fieldName' => 'tag', 'mappedBy' => 'post']);
+
+        $tagAdmin = new TagAdmin();
+        $tagAdmin->setModelClass(Tag::class);
+        $tagAdmin->setParentFieldDescription($parentField);
+
+        // The create route has no id, so it would be taken from the query string.
+        $request = new Request(['id' => 42]);
+        $postAdmin->setRequest($request);
+        $tagAdmin->setRequest($request);
+
+        $tag = $tagAdmin->getNewInstance();
+
+        static::assertSame($newPost, $tag->getPost());
+    }
+
     public function testRemoveFieldFromFormGroup(): void
     {
         $formGroups = [
