@@ -1487,6 +1487,8 @@ class CRUDController extends AbstractController
     }
 
     /**
+     * @throws NotFoundHttpException If the parent object does not exist or is not associated with the object
+     *
      * @phpstan-param T $object
      */
     final protected function checkParentChildAssociation(Request $request, object $object): void
@@ -1501,7 +1503,7 @@ class CRUDController extends AbstractController
 
         $parentAdminObject = $parentAdmin->getObject($parentId);
         if (null === $parentAdminObject) {
-            throw new \RuntimeException(\sprintf(
+            throw $this->createNotFoundException(\sprintf(
                 'No object was found in the admin "%s" for the id "%s".',
                 $parentAdmin::class,
                 $parentId
@@ -1520,8 +1522,10 @@ class CRUDController extends AbstractController
         // $objectParent may be an array or a Collection when the parent association is many to many.
         $parentObjectMatches = $this->equalsOrContains($objectParent, $parentAdminObject);
 
+        // Answer like for an object that doesn't exist, a server error would tell that the child exists
+        // under another parent (and log a critical error for every such request).
         if (!$parentObjectMatches) {
-            throw new \RuntimeException(\sprintf(
+            throw $this->createNotFoundException(\sprintf(
                 'There is no association between "%s" and "%s"',
                 $parentAdmin->toString($parentAdminObject),
                 $this->admin->toString($object)
