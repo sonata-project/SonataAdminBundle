@@ -1,6 +1,16 @@
 UPGRADE 4.x
 ===========
 
+UPGRADE FROM 4.46 to 4.47
+=========================
+
+## Sorting through the request is limited to the list fields
+
+`filter[_sort_by]` from the request (or from the persisted filters) is only used if it is a field of the
+list or the default sort field from `configureDefaultSortValues()`. Other values are ignored, because
+sorting by a field that is not shown reveals the order of its values. If you link to a list sorted by
+another field, add it to the list or set the sort value in `configureFilterParameters()`.
+
 UPGRADE FROM 4.45 to 4.46
 =========================
 
