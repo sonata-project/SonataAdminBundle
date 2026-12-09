@@ -470,12 +470,15 @@ Vocabulary used for Access Control Lists:
 - **ACL:** a list of access rules, the Admin uses 2 types;
 - **Admin ACL:** created from the Security information of the Admin class
   for  each admin and shares the Access Control Entries that specify what
-  the  user can do (permissions) with the admin;
+  the  user can do (permissions) with the admin. The entries are stored in the
+  class scope of the Admin class, so admins that use the same PHP class share
+  them;
 - **Object ACL:** also created from the security information of the ``Admin``
   class however created for each object, it uses 2 scopes:
 
   - **Class-Scope:** the class scope contains the rules that are valid
-    for all object of a certain class;
+    for all object of a certain class. They belong to the model class, not to
+    the admin, so they also apply in other admins that manage the same model;
   - **Object-Scope:** specifies the owner;
 - **Sid:** Security identity, an ACL role for the Class-Scope ACL and the
   user for the Object-Scope ACL;
@@ -497,6 +500,15 @@ Vocabulary used for Access Control Lists:
 See the cookbook article "`Advanced ACL concepts
 <https://symfony.com/doc/current/cookbook/security/acl_advanced.html#pre-authorization-decisions>`_"
 for the meaning of the different permissions.
+
+.. note::
+
+    ACL permissions are not separated per admin. If two admins manage the same
+    model, a role that may edit objects in one of them may edit them in the
+    other one too, and admins that use the same PHP class also share their
+    admin permissions (``LIST``, ``CREATE``, ...). Use different model classes,
+    the role handler or your own voter if two admins of the same model need
+    different permissions.
 
 How is access granted?
 ^^^^^^^^^^^^^^^^^^^^^^
