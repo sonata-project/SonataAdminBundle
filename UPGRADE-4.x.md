@@ -1,6 +1,16 @@
 UPGRADE 4.x
 ===========
 
+UPGRADE FROM 4.46 to 4.47
+=========================
+
+## Admin controller arguments only use the admin code of the route
+
+A controller argument typed with an admin class or `AdminInterface` is only resolved from the
+`_sonata_admin` request attribute, which comes from the route defaults or from the attributes passed to
+`render(controller(...))`. A `_sonata_admin` in the query string or the request body is ignored. If one of
+your routes relied on that, add `_sonata_admin` to its defaults.
+
 UPGRADE FROM 4.45 to 4.46
 =========================
 
