@@ -13,17 +13,24 @@ declare(strict_types=1);
 
 namespace Sonata\AdminBundle\Tests\Security\Handler;
 
+use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Sonata\AdminBundle\Admin\AdminInterface;
 use Sonata\AdminBundle\Security\Acl\Permission\MaskBuilder;
 use Sonata\AdminBundle\Security\Handler\AclSecurityHandler;
+use Symfony\Component\Security\Acl\Domain\Acl;
+use Symfony\Component\Security\Acl\Domain\ObjectIdentity;
+use Symfony\Component\Security\Acl\Domain\PermissionGrantingStrategy;
+use Symfony\Component\Security\Acl\Domain\UserSecurityIdentity;
+use Symfony\Component\Security\Acl\Model\EntryInterface;
 use Symfony\Component\Security\Acl\Model\MutableAclInterface;
 use Symfony\Component\Security\Acl\Model\MutableAclProviderInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationCredentialsNotFoundException;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 
 final class AclSecurityHandlerTest extends TestCase
 {
@@ -61,6 +68,36 @@ final class AclSecurityHandlerTest extends TestCase
         // NEXT_MAJOR: Remove the next line.
         static::assertFalse($handler->isGranted($admin, ['TOTO']));
         static::assertFalse($handler->isGranted($admin, 'TOTO'));
+    }
+
+    public function testAddObjectOwnerAddsTheOwnerOnlyOnce(): void
+    {
+        $handler = new AclSecurityHandler(
+            static::createStub(TokenStorageInterface::class),
+            static::createStub(AuthorizationCheckerInterface::class),
+            static::createStub(MutableAclProviderInterface::class),
+            MaskBuilder::class,
+            'ROLE_SUPER_ADMIN'
+        );
+
+        $acl = new Acl(1, new ObjectIdentity('1', \stdClass::class), new PermissionGrantingStrategy(), [], true);
+        $owner = new UserSecurityIdentity('alice', InMemoryUser::class);
+
+        $handler->addObjectOwner($acl, $owner);
+        $handler->addObjectOwner($acl, $owner);
+        $handler->addObjectOwner($acl, new UserSecurityIdentity('bob', InMemoryUser::class));
+
+        $owners = array_map(
+            static function (EntryInterface $entry): string {
+                $securityIdentity = $entry->getSecurityIdentity();
+                Assert::assertInstanceOf(UserSecurityIdentity::class, $securityIdentity);
+
+                return $securityIdentity->getUsername();
+            },
+            $acl->getObjectAces()
+        );
+
+        static::assertSame(['bob', 'alice'], $owners);
     }
 
     public function testBuildInformation(): void
