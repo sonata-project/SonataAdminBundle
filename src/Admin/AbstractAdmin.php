@@ -2320,7 +2320,12 @@ abstract class AbstractAdmin extends BaseAbstractAdmin implements AdminInterface
 
         if ($this->hasParentFieldDescription()) {
             $parentAdmin = $this->getParentFieldDescription()->getAdmin();
-            $parentObject = $parentAdmin->getObject(BCHelper::getFromRequest($this->getRequest(), $parentAdmin->getIdParameter()));
+
+            // Prefer the object of the parent form. On a route without the id of the parent, like its create
+            // route, the id would otherwise be taken from the query string and could point to any object.
+            $parentObject = $parentAdmin->hasSubject()
+                ? $parentAdmin->getSubject()
+                : $parentAdmin->getObject(BCHelper::getFromRequest($this->getRequest(), $parentAdmin->getIdParameter()));
 
             if (null !== $parentObject) {
                 ObjectManipulator::setObject($object, $parentObject, $this->getParentFieldDescription());
