@@ -220,7 +220,7 @@
       </trans-unit>
       <trans-unit id="message_batch_confirmation">
         <source>message_batch_confirmation</source>
-        <target>Да ли сигурно желите да извршите ову акцију за изабране записе?|Да ли сигурно желите да извршите ову акцију над %count% записа?</target>
+        <target>Да ли сигурно желите да извршите ову акцију за изабране записе?|Да ли сигурно желите да извршите ову акцију над %count% записа?|Да ли сигурно желите да извршите ову акцију над %count% записа?</target>
       </trans-unit>
       <trans-unit id="message_batch_all_confirmation">
         <source>message_batch_all_confirmation</source>
