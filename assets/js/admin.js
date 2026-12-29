@@ -170,7 +170,7 @@ const Admin = {
           jQuery('tbody input[type="checkbox"]', subject).each((index, element) => {
             if (
               (index > previousIndex && index < currentIndex) ||
-              (indexedDB > currentIndex && index < previousIndex)
+              (index > currentIndex && index < previousIndex)
             ) {
               if (useICheck) {
                 jQuery(element).iCheck(isChecked ? 'check' : 'uncheck');
