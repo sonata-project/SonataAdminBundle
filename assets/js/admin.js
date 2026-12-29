@@ -248,7 +248,7 @@ const Admin = {
   switch_inline_form_errors(subject) {
     Admin.log('[core|switch_inline_form_errors] switch_inline_form_errors', subject);
 
-    const row = subject.closest('.sonata-ba-field-inline-table');
+    const row = subject.closest('tr');
     const errors = row.find('.sonata-ba-field-error-messages');
     if (subject.is(':checked')) {
       row.find('[required]').removeAttr('required').attr('data-required', 'required');
