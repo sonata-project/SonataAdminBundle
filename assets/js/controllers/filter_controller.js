@@ -31,9 +31,7 @@ export default class extends Controller {
       .forEach((element) => controlReset(element));
 
     const defaults = convertQueryStringToObject(
-      qs.stringify({
-        filter: this.defaultValuesValue,
-      })
+      qs.stringify({ filter: this.defaultValuesValue }, { arrayFormat: 'brackets' })
     );
 
     const changed = [];

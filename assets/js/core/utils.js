@@ -72,7 +72,7 @@ export function controlValue(el) {
 export function convertQueryStringToObject(str) {
   return str.split('&').reduce((accumulator, keyValue) => {
     const key = decodeURIComponent(keyValue.split('=')[0]);
-    const val = keyValue.split('=')[1];
+    const val = decodeURIComponent(keyValue.split('=')[1] || '');
 
     if (key.endsWith('[]')) {
       if (!Object.prototype.hasOwnProperty.call(accumulator, key)) {
