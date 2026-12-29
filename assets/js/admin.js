@@ -302,14 +302,14 @@ const Admin = {
           '[setup_sortable_select2] error: sortable requires all option labels to be unique'
         );
       }
-      idLookupTable[data[i].label] = data[i].data;
+      idLookupTable[data[i].label] = data[i].value;
 
       const item = {
-        id: data[i].data,
+        id: data[i].value,
         text: data[i].label,
       };
 
-      const selectedIndex = selectedIds.indexOf(data[i].data);
+      const selectedIndex = selectedIds.indexOf(data[i].value);
       if (selectedIndex !== -1) {
         selectedItems[selectedIndex] = item;
       } else {
