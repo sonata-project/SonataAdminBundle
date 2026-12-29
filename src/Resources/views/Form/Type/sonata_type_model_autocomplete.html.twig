@@ -242,14 +242,6 @@ file that was distributed with this source code.
                     // append to Select2
                     autocompleteInput.append(item).trigger('change');
 
-                    // manually trigger the `select2:select` event
-                    autocompleteInput.trigger({
-                        type: 'select2:select',
-                        params: {
-                            data: autocompleteInput.select2('data')
-                        }
-                    });
-
                     {% if multiple %}
                       $('#{{ id }}_hidden_inputs_wrap').append('<input type="hidden" name="{{ full_name }}[]" value="'+xhr.responseJSON.objectId+'" />');
                     {% else %}
