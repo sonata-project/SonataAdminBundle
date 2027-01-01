@@ -452,7 +452,7 @@
       </trans-unit>
       <trans-unit id="noscript_warning">
         <source>noscript_warning</source>
-        <target>Tarayıcınızda Javascript devre dışı. Bazı özellikler doğru çalışmayabilir.</target>
+        <target>Tarayıcınızda JavaScript devre dışı. Bazı özellikler doğru çalışmayabilir.</target>
       </trans-unit>
       <trans-unit id="message_form_group_empty">
         <source>message_form_group_empty</source>
@@ -460,7 +460,7 @@
       </trans-unit>
       <trans-unit id="link_filters">
         <source>link_filters</source>
-        <target>Filterler</target>
+        <target>Filtreler</target>
       </trans-unit>
       <trans-unit id="stats_view_more">
         <source>stats_view_more</source>
